@@ -1,0 +1,35 @@
+{
+  "rows_cleaned": 8760,
+  "columns_cleaned": 20,
+  "anova_wind_by_weather": {
+    "F": 87.3599,
+    "p_value": 1.0754789963637685e-55
+  },
+  "kruskal_wind_by_weather": {
+    "H": 235.9528,
+    "p_value": 7.139888656300487e-51
+  },
+  "modeling_target": "temperature_2m_c",
+  "features_used": [
+    "relative_humidity_2m_pct",
+    "pressure_msl_hpa",
+    "cloud_cover_pct",
+    "wind_speed_10m_kmh",
+    "hour",
+    "month"
+  ],
+  "baseline_mean_c": 27.08,
+  "baseline_test_rmse": 2.1483,
+  "baseline_test_mae": 1.822,
+  "linear_regression": {
+    "test_rmse": 0.653,
+    "test_mae": 0.5103,
+    "test_r2": 0.9074
+  },
+  "random_forest": {
+    "train_rmse": 0.343,
+    "test_rmse": 0.4595,
+    "test_mae": 0.3573,
+    "test_r2": 0.9542
+  }
+}

@@ -3,7 +3,7 @@
   "columns_cleaned": 20,
   "anova_wind_by_weather": {
     "F": 87.3599,
-    "p_value": 1.0754789963637685e-55
+    "p_value": 1.0754789963579904e-55
   },
   "kruskal_wind_by_weather": {
     "H": 235.9528,
@@ -29,7 +29,7 @@
   "random_forest": {
     "train_rmse": 0.343,
     "test_rmse": 0.4595,
-    "test_mae": 0.3573,
-    "test_r2": 0.9542
+    "test_mae": 0.3574,
+    "test_r2": 0.9541
   }
 }

@@ -11,23 +11,39 @@ WMO_CODE_LABELS = {
     1: "Mainly clear",
     2: "Partly cloudy",
     3: "Overcast",
+    45: "Fog",
+    48: "Depositing rime fog",
     51: "Light drizzle",
     53: "Moderate drizzle",
     55: "Dense drizzle",
     61: "Slight rain",
     63: "Moderate rain",
     65: "Heavy rain",
+    66: "Freezing rain",
+    67: "Heavy freezing rain",
+    80: "Slight rain showers",
+    81: "Moderate rain showers",
+    82: "Violent rain showers",
+    95: "Thunderstorm",
+    96: "Thunderstorm with slight hail",
+    99: "Thunderstorm with heavy hail",
 }
+
+RAIN_CODES = {61, 63, 65, 66, 67, 80, 81, 82, 95, 96, 99}
 
 
 def map_weather_category(code: int) -> str:
+    if pd.isna(code):
+        return "Other"
     if code in (0, 1):
         return "Clear / Mainly Clear"
     if code in (2, 3):
         return "Partly Cloudy / Overcast"
     if code in (51, 53, 55):
         return "Drizzle"
-    return "Rain"
+    if code in RAIN_CODES:
+        return "Rain"
+    return "Other"
 
 
 def map_time_of_day(hour: int) -> str:
@@ -41,8 +57,12 @@ def map_time_of_day(hour: int) -> str:
 
 
 def load_raw_data(csv_path: Path = RAW_DATA_PATH) -> tuple[dict, pd.DataFrame]:
-    """Read the 2-line location header and the 8,760-row hourly sensor table."""
+    """Read the location metadata and hourly sensor table from the source CSV."""
+    if not csv_path.is_file():
+        raise FileNotFoundError(f"Raw sensor data not found: {csv_path}")
     meta_df = pd.read_csv(csv_path, nrows=1)
+    if meta_df.empty:
+        raise ValueError(f"Raw sensor data has no metadata row: {csv_path}")
     metadata = meta_df.iloc[0].to_dict()
     df = pd.read_csv(csv_path, skiprows=3)
     return metadata, df
@@ -50,6 +70,26 @@ def load_raw_data(csv_path: Path = RAW_DATA_PATH) -> tuple[dict, pd.DataFrame]:
 
 def clean_sensor_data(metadata: dict, raw_df: pd.DataFrame) -> pd.DataFrame:
     """Standardize column names, parse timestamps, check duplicates/nulls, and engineer categories."""
+    required_columns = {
+        "time",
+        "temperature_2m (°C)",
+        "relative_humidity_2m (%)",
+        "dew_point_2m (°C)",
+        "apparent_temperature (°C)",
+        "precipitation (mm)",
+        "weather_code (wmo code)",
+        "pressure_msl (hPa)",
+        "cloud_cover (%)",
+        "wind_speed_10m (km/h)",
+        "wind_direction_10m (°)",
+    }
+    missing_columns = sorted(required_columns.difference(raw_df.columns))
+    if missing_columns:
+        raise ValueError(f"Raw sensor data is missing required columns: {missing_columns}")
+    missing_metadata = {"latitude", "longitude", "elevation"}.difference(metadata)
+    if missing_metadata:
+        raise ValueError(f"Sensor metadata is missing required values: {sorted(missing_metadata)}")
+
     df = raw_df.copy()
     df = df.rename(
         columns={

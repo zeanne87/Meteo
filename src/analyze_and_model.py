@@ -69,7 +69,7 @@ def generate_charts(df: pd.DataFrame, figures_dir: Path = FIGURES_DIR) -> None:
 
     # Chart 2: Relationship between Relative Humidity and Temperature (Two-Variable Relationship)
     fig, ax = plt.subplots(figsize=(8.5, 5))
-    sample_df = df.sample(n=1500, random_state=RANDOM_SEED)
+    sample_df = df.sample(n=min(1500, len(df)), random_state=RANDOM_SEED)
     sns.regplot(
         data=sample_df,
         x="relative_humidity_2m_pct",
@@ -79,8 +79,9 @@ def generate_charts(df: pd.DataFrame, figures_dir: Path = FIGURES_DIR) -> None:
         ax=ax,
     )
     r_val, p_val = stats.pearsonr(df["relative_humidity_2m_pct"], df["temperature_2m_c"])
+    p_text = "p < 0.001" if p_val < 0.001 else f"p = {p_val:.3f}"
     ax.set_title(
-        f"Air Temperature vs. Relative Humidity (Pearson r = {r_val:.2f}, p < 0.001)",
+        f"Air Temperature vs. Relative Humidity (Pearson r = {r_val:.2f}, {p_text})",
         fontsize=12.5,
         fontweight="bold",
     )
@@ -93,7 +94,18 @@ def generate_charts(df: pd.DataFrame, figures_dir: Path = FIGURES_DIR) -> None:
     # Chart 3: Wind Speed Distribution across Weather Categories (ANOVA / Kruskal-Wallis visual)
     order = ["Clear / Mainly Clear", "Partly Cloudy / Overcast", "Drizzle", "Rain"]
     fig, ax = plt.subplots(figsize=(8.5, 5))
-    sns.boxplot(data=df, x="weather_category", y="wind_speed_10m_kmh", order=order, ax=ax, palette="Set2")
+    sns.boxplot(
+        data=df,
+        x="weather_category",
+        y="wind_speed_10m_kmh",
+        order=order,
+        hue="weather_category",
+        hue_order=order,
+        dodge=False,
+        legend=False,
+        ax=ax,
+        palette="Set2",
+    )
     ax.set_title("Wind Speed (10m) by Weather Condition Category", fontsize=12.5, fontweight="bold")
     ax.set_xlabel("Weather Condition Category")
     ax.set_ylabel("Wind Speed at 10m (km/h)")
@@ -194,7 +206,7 @@ def run_analysis() -> dict:
     rf_mae = float(mean_absolute_error(y_test, rf_pred))
     rf_r2 = float(r2_score(y_test, rf_pred))
 
-    generate_charts(df)
+    generate_charts(df, figures_dir=FIGURES_DIR)
 
     results = {
         "rows_cleaned": int(len(df)),
